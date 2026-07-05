@@ -1,1 +1,2 @@
-[Tabla de Contenido](https://github.com/Competitive-Programming-UNSAAC/notebook/wiki/Tabla-de-Contenido)
+[Tabla de Contenido](https://github.com/Competitive-Programming-UNSAAC/cuscontest-scoreboard/wiki/Tabla-de-Contenido)
+
