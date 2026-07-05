@@ -1,5 +1,5 @@
 <p align="center">
-   <img src="https://github.com/user-attachments/assets/d32c2466-cc67-4713-b924-5a979edb0d41" width="70%">
+   <img src="https://github.com/Competitive-Programming-UNSAAC/cpunsaac/blob/main/docs/img/header.png" width="70%">
 </p>
 
 > [!IMPORTANT]
