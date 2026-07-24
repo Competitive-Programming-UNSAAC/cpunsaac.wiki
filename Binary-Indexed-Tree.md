@@ -702,17 +702,13 @@ BIT2 almacena k·D[k]:       [0, 6, 0, 0, 0, -18, 0, 0]
 
 **Paso 3: Calculemos prefix(5) con la fórmula**
 
-$$
-S_1(5) = D[1] + D[2] + D[3] + D[4] + D[5] = 0 + 3 + 0 + 0 + 0 = 3
-$$
+```
+S1(5) = D[1] + D[2] + D[3] + D[4] + D[5] = 0 + 3 + 0 + 0 + 0 = 3
 
-$$
-S_2(5) = 1 \cdot D[1] + 2 \cdot D[2] + 3 \cdot D[3] + 4 \cdot D[4] + 5 \cdot D[5] = 0 + 6 + 0 + 0 + 0 = 6
-$$
+S2(5) = 1·D[1] + 2·D[2] + 3·D[3] + 4·D[4] + 5·D[5] = 0 + 6 + 0 + 0 + 0 = 6
 
-$$
-\text{prefix}(5) = (5+1) \times 3 - 6 = 18 - 6 = 12
-$$
+prefix(5) = (5+1) × 3 − 6 = 18 − 6 = 12
+```
 
 Verificación directa: $A[1]+A[2]+A[3]+A[4]+A[5] = 0+3+3+3+3 = 12$ ✓
 
@@ -755,9 +751,9 @@ $$
 
 Con nuestro ejemplo:
 
-$$
-D[2], \text{ con } i=5: \quad (5+1) - 2 = 4 \text{ copias reales}
-$$
+```
+D[2], con i=5:  (5+1) - 2 = 4 copias reales
+```
 
 $D[2]$ aparece en $A[2], A[3], A[4], A[5]$ = 4 veces ✓
 
