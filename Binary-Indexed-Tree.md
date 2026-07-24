@@ -173,7 +173,7 @@ i = 0 → terminé.
 Resultado: 12 + 15 = 27
 ```
 
-Verificación: 5 + 2 + 1 + 7 + 4 + 8 = 27 ✓
+Verificación: $5 + 2 + 1 + 7 + 4 + 8 = 27$ ✓
 
 **Lo que hiciste:** tomaste el número 6 (que en binario tiene 2 bits encendidos), y usaste exactamente 2 bloques para reconstruir la suma. Rápido.
 
@@ -445,17 +445,17 @@ D[3] aparece 1 vez   (solo en A[3])
 
 Entonces:
 
-$$
-\text{prefix}(3) = 3 \cdot D[1] + 2 \cdot D[2] + 1 \cdot D[3]
-$$
+```
+prefix(3) = 3·D[1] + 2·D[2] + 1·D[3]
+```
 
 Miremos los coeficientes: 3, 2, 1. ¿De dónde sale cada uno?
 
-- D[1] está en A[1], A[2], A[3] → son las posiciones 1, 2, 3. Desde la posición 1 hasta la 3: eso es 3 - 1 + 1 = **3**
-- D[2] está en A[2], A[3] → son las posiciones 2, 3. Desde la posición 2 hasta la 3: eso es 3 - 2 + 1 = **2**
-- D[3] está en A[3] → solo la posición 3. Desde la posición 3 hasta la 3: eso es 3 - 3 + 1 = **1**
+- $D[1]$ está en $A[1], A[2], A[3]$ → son las posiciones 1, 2, 3. Desde la posición 1 hasta la 3: eso es $3 - 1 + 1 =$ **3**
+- $D[2]$ está en $A[2], A[3]$ → son las posiciones 2, 3. Desde la posición 2 hasta la 3: eso es $3 - 2 + 1 =$ **2**
+- $D[3]$ está en $A[3]$ → solo la posición 3. Desde la posición 3 hasta la 3: eso es $3 - 3 + 1 =$ **1**
 
-¿Ves el patrón? El coeficiente de D[k] es siempre `3 - k + 1`. Y el 3 es nuestro `i`.
+¿Ves el patrón? El coeficiente de $D[k]$ es siempre $3 - k + 1$. Y el 3 es nuestro $i$.
 
 Hagamos otro para confirmar. prefix(5):
 
@@ -463,15 +463,15 @@ Hagamos otro para confirmar. prefix(5):
 prefix(5) = A[1] + A[2] + A[3] + A[4] + A[5]
 ```
 
-- D[1] está en A[1], A[2], A[3], A[4], A[5] → 5 - 1 + 1 = **5** veces
-- D[2] está en A[2], A[3], A[4], A[5] → 5 - 2 + 1 = **4** veces
-- D[3] está en A[3], A[4], A[5] → 5 - 3 + 1 = **3** veces
-- D[4] está en A[4], A[5] → 5 - 4 + 1 = **2** veces
-- D[5] está en A[5] → 5 - 5 + 1 = **1** vez
+- $D[1]$ está en $A[1], A[2], A[3], A[4], A[5]$ → $5 - 1 + 1 =$ **5** veces
+- $D[2]$ está en $A[2], A[3], A[4], A[5]$ → $5 - 2 + 1 =$ **4** veces
+- $D[3]$ está en $A[3], A[4], A[5]$ → $5 - 3 + 1 =$ **3** veces
+- $D[4]$ está en $A[4], A[5]$ → $5 - 4 + 1 =$ **2** veces
+- $D[5]$ está en $A[5]$ → $5 - 5 + 1 =$ **1** vez
 
-$$
-\text{prefix}(5) = 5 \cdot D[1] + 4 \cdot D[2] + 3 \cdot D[3] + 2 \cdot D[4] + 1 \cdot D[5]
-$$
+```
+prefix(5) = 5·D[1] + 4·D[2] + 3·D[3] + 2·D[4] + 1·D[5]
+```
 
 El patrón es claro: **el coeficiente de $D[k]$ siempre es $i - k + 1$**.
 
@@ -491,13 +491,10 @@ Ahora tenemos la fórmula. Pero mirémosla con cuidado: hay un problema serio.
 
 Volvamos a nuestros dos ejemplos:
 
-$$
-\text{prefix}(3) = 3 \cdot D[1] + 2 \cdot D[2] + 1 \cdot D[3]
-$$
-
-$$
-\text{prefix}(5) = 5 \cdot D[1] + 4 \cdot D[2] + 3 \cdot D[3] + 2 \cdot D[4] + 1 \cdot D[5]
-$$
+```
+prefix(3) = 3·D[1] + 2·D[2] + 1·D[3]
+prefix(5) = 5·D[1] + 4·D[2] + 3·D[3] + 2·D[4] + 1·D[5]
+```
 
 Mirá $D[1]$: en prefix(3) pesa 3, en prefix(5) pesa 5. **El mismo dato tiene peso diferente según qué consulta hago.**
 
@@ -515,45 +512,31 @@ Parece que estamos atascados. Pero hagamos una pregunta:
 
 Volvamos a prefix(3) y miremos sus coeficientes:
 
-$$
-\text{prefix}(3) = 3 \cdot D[1] + 2 \cdot D[2] + 1 \cdot D[3]
-$$
+```
+prefix(3) = 3·D[1] + 2·D[2] + 1·D[3]
+```
 
 Los coeficientes son 3, 2, 1. Reescribámoslos:
 
-$$
+```
 3 = (3+1) - 1 = 4 - 1
-$$
-$$
 2 = (3+1) - 2 = 4 - 2
-$$
-$$
 1 = (3+1) - 3 = 4 - 3
-$$
+```
 
 ¡Cada coeficiente es $(i+1) - k$! Donde $i=3$ (la consulta) y $k$ es la posición del dato.
 
 Verifiquemos con prefix(5):
 
-$$
-\text{prefix}(5) = 5 \cdot D[1] + 4 \cdot D[2] + 3 \cdot D[3] + 2 \cdot D[4] + 1 \cdot D[5]
-$$
+```
+prefix(5) = 5·D[1] + 4·D[2] + 3·D[3] + 2·D[4] + 1·D[5]
 
-$$
 5 = (5+1) - 1 = 6 - 1
-$$
-$$
 4 = (5+1) - 2 = 6 - 2
-$$
-$$
 3 = (5+1) - 3 = 6 - 3
-$$
-$$
 2 = (5+1) - 4 = 6 - 4
-$$
-$$
 1 = (5+1) - 5 = 6 - 5
-$$
+```
 
 Funciona. El peso de D[k] se descompone en:
 
@@ -567,38 +550,35 @@ Ahora viene la pregunta: **¿qué pasa si sustituimos esto en la fórmula?**
 
 ### Sustituyamos en prefix(3) para ver qué pasa
 
-$$
-\text{prefix}(3) = 3 \cdot D[1] + 2 \cdot D[2] + 1 \cdot D[3]
-$$
+```
+prefix(3) = 3·D[1] + 2·D[2] + 1·D[3]
+```
 
 Reemplazo cada coeficiente por $(i+1) - k$ con $i=3$:
 
-$$
-\text{prefix}(3) = [(4) - 1] \cdot D[1] + [(4) - 2] \cdot D[2] + [(4) - 3] \cdot D[3]
-$$
+```
+prefix(3) = [(4) - 1]·D[1] + [(4) - 2]·D[2] + [(4) - 3]·D[3]
+```
 
 Distribuyo:
 
-$$
-= 4 \cdot D[1] - 1 \cdot D[1] + 4 \cdot D[2] - 2 \cdot D[2] + 4 \cdot D[3] - 3 \cdot D[3]
-$$
+```
+= 4·D[1] - 1·D[1]  +  4·D[2] - 2·D[2]  +  4·D[3] - 3·D[3]
+```
 
 Reagrupo (junto todos los "$4 \cdot D[k]$" por un lado y todos los "$k \cdot D[k]$" por otro):
 
-$$
-= \underbrace{[4 \cdot D[1] + 4 \cdot D[2] + 4 \cdot D[3]]}_{\text{primera suma}} - \underbrace{[1 \cdot D[1] + 2 \cdot D[2] + 3 \cdot D[3]]}_{\text{segunda suma}}
-$$
-
-$$
-= 4 \times [D[1] + D[2] + D[3]] \quad - \quad [1 \cdot D[1] + 2 \cdot D[2] + 3 \cdot D[3]]
-$$
+```
+= [4·D[1] + 4·D[2] + 4·D[3]]  −  [1·D[1] + 2·D[2] + 3·D[3]]
+= 4 × [D[1] + D[2] + D[3]]    −  [1·D[1] + 2·D[2] + 3·D[3]]
+```
 
 **¡Mirá lo que pasó!** Se separó en dos sumas completamente independientes:
 
-- **Primera:** `4 × (D[1] + D[2] + D[3])` → es `(i+1)` multiplicando la suma simple de las D
-- **Segunda:** `1·D[1] + 2·D[2] + 3·D[3]` → es cada D multiplicada por su posición
+- **Primera:** $4 \times (D[1] + D[2] + D[3])$ → es $(i+1)$ multiplicando la suma simple de las D
+- **Segunda:** $1 \cdot D[1] + 2 \cdot D[2] + 3 \cdot D[3]$ → es cada D multiplicada por su posición
 
-Ninguna de las dos tiene pesos que cambien con la consulta. El `4` (que es `i+1`) es un número que conozco al momento de consultar y multiplico afuera.
+Ninguna de las dos tiene pesos que cambien con la consulta. El $4$ (que es $i+1$) es un número que conozco al momento de consultar y multiplico afuera.
 
 Hagámoslo con números reales. Si D = [5, -3, -1, ...]:
 
@@ -609,7 +589,7 @@ Segunda suma: 1·5 + 2·(-3) + 3·(-1) = 5 - 6 - 3 = -4
 prefix(3) = 4 × 1 − (-4) = 4 + 4 = 8
 ```
 
-Verificación: A = [5, 2, 1, ...], prefix(3) = 5 + 2 + 1 = 8 ✓
+Verificación: $A = [5, 2, 1, \ldots]$, $\text{prefix}(3) = 5 + 2 + 1 = 8$ ✓
 
 ---
 
