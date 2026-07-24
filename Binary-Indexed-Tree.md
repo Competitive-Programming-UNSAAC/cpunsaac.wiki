@@ -848,11 +848,15 @@ Si podés decir eso (o algo equivalente), no necesitás mirar el código nunca m
 
 ---
 
----
-
 ## Parte 5: El código (como confirmación, no como punto de partida)
 
 Este código no es lo que tenés que memorizar. Es la **consecuencia** de todo lo anterior. Cada línea corresponde a algo que ya entendiste.
+
+> [!TIP]
+> **Antes de ver la implementación, intentá escribirla vos.** Si entendiste las partes anteriores, tenés todo lo necesario. Usá las 6 ideas del resumen mental como guía. Después compará con lo que hay abajo.
+
+<details>
+<summary>🔓 Fenwick 1D (clásico) — Intentá implementarlo antes de ver</summary>
 
 ### Fenwick clásico
 
@@ -912,6 +916,11 @@ int main() {
     return 0;
 }
 ```
+
+</details>
+
+<details>
+<summary>🔓 Doble Fenwick — Intentá implementarlo antes de ver</summary>
 
 ### Fenwick doble (range update + range query)
 
@@ -989,6 +998,8 @@ int main() {
     return 0;
 }
 ```
+
+</details>
 
 ---
 
