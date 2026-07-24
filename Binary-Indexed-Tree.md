@@ -801,7 +801,7 @@ Cada prefix(i) son dos consultas sobre Fenwick Trees (una sobre BIT1, otra sobre
 
 ---
 
-## Parte 4: Resumen mental
+## Resumen mental (hasta acá)
 
 ### Las 6 ideas que reemplazan al código
 
@@ -834,6 +834,7 @@ No se inventó: se descubrió al hacer álgebra sobre "cuántas veces contribuye
 | Actualizar un punto, consultar un rango | Fenwick clásico (1 BIT) |
 | Actualizar un rango, consultar un punto | 1 BIT sobre diferencias (lo que vimos en la Parte 2 antes de necesitar el doble) |
 | Actualizar un rango, consultar un rango | Fenwick doble (2 BITs) |
+| Actualizar un punto en una matriz, consultar un rectángulo | Fenwick 2D |
 
 ---
 
@@ -848,6 +849,355 @@ Si podés decir eso (o algo equivalente), no necesitás mirar el código nunca m
 
 ---
 
+<details>
+<summary><strong>Parte 4: Fenwick Tree en 2D</strong></summary>
+
+## Parte 4: Fenwick Tree en 2D
+
+> [!IMPORTANT]
+> **Todo lo que sigue es la misma idea de las Partes 1-3 aplicada una vez más.** No hay conceptos nuevos en este capítulo — solo extensiones:
+> - Un bloque → un rectángulo (misma regla del último bit, por cada dimensión)
+> - Tachar bits en una dirección → tachar bits en dos direcciones (anidado)
+> - Restar 2 prefijos → restar/sumar 4 prefijos (inclusión-exclusión)
+> - Diferencias en 2 puntos → diferencias en 4 puntos (4 esquinas)
+>
+> Si entendiste las partes anteriores, este capítulo debería sentirse como "ah, obvio".
+
+### El salto a dos dimensiones
+
+Ya sabés todo sobre Fenwick en arreglos lineales. Pero ahora imaginate que tus datos no son una fila sino una **grilla** — una tabla con filas y columnas.
+
+Por ejemplo: un mapa de calor de una ciudad, donde cada celda tiene la cantidad de personas en ese bloque. Y querés responder rápido: "¿cuántas personas hay en total en este rectángulo de la ciudad?"
+
+|  | col 1 | col 2 | col 3 | col 4 |
+|--|-------|-------|-------|-------|
+| **fila 1** | 1 | 2 | 3 | 4 |
+| **fila 2** | 5 | 6 | 7 | 8 |
+| **fila 3** | 9 | 10 | 11 | 12 |
+| **fila 4** | 13 | 14 | 15 | 16 |
+
+Pregunta: "¿cuánto suman las celdas del rectángulo de (2,2) a (3,4)?"
+
+$6+7+8+10+11+12 = 54$
+
+---
+
+### ¿Por qué el Fenwick 1D no alcanza?
+
+Con un Fenwick 1D podés manejar una fila. Pero acá tenés muchas filas y muchas columnas. Si quisieras sumar un rectángulo, tendrías que hacer un Fenwick por cada fila y luego sumar los resultados de varias filas. Eso te da O(n × log m) por consulta — no es logarítmico en ambas dimensiones.
+
+**¿Hay forma de que cada operación sea O(log n × log m)?**
+
+---
+
+### La pregunta clave: ¿qué cubriría un "bloque" en 2D?
+
+Pensemos. En 1D, un bloque es un **segmento** (un rango de posiciones consecutivas). Su tamaño es el último bit del índice.
+
+Si extendemos esa idea a 2D, un "bloque" sería un **rectángulo**. Y su tamaño sería:
+- En filas: el último bit del índice de fila
+- En columnas: el último bit del índice de columna
+
+Cada dimensión aplica la misma regla **por separado**, sin saber nada de la otra.
+
+---
+
+### ¿Qué cubre cada celda del BIT 2D?
+
+Veamos con un ejemplo concreto. ¿Qué cubre $\text{BIT}[6][4]$?
+
+```
+Fila:    6 = 110  → último bit = 2 → cubre 2 filas (filas 5 y 6)
+Columna: 4 = 100  → último bit = 4 → cubre 4 columnas (cols 1, 2, 3, 4)
+```
+
+Visualmente:
+
+|  | col 1 | col 2 | col 3 | col 4 | col 5 | col 6 | col 7 | col 8 |
+|--|-------|-------|-------|-------|-------|-------|-------|-------|
+| **fila 5** | ■ | ■ | ■ | ■ | · | · | · | · |
+| **fila 6** | ■ | ■ | ■ | ■ | · | · | · | · |
+
+$\text{BIT}[6][4]$ guarda la suma de esas 8 celdas marcadas con ■.
+
+Veamos más:
+
+|  $\text{BIT}[i][j]$ | Filas que cubre | Columnas que cubre | Rectángulo |
+|---|---|---|---|
+| $\text{BIT}[3][5]$ | 1 fila (fila 3) | 1 col (col 5) | Solo la celda (3,5) |
+| $\text{BIT}[4][2]$ | 4 filas (1-4) | 2 cols (1-2) | 4×2 = 8 celdas |
+| $\text{BIT}[8][8]$ | 8 filas (1-8) | 8 cols (1-8) | Toda la matriz |
+
+> [!TIP]
+> Es la misma regla que ya conocés: el último bit dice cuánto cubre. La única diferencia es que ahora se aplica **dos veces** — una por cada dimensión.
+
+---
+
+### Consultar: "¿Cuánto suman las celdas de (1,1) hasta (x,y)?"
+
+En 1D, para calcular un prefijo bajabas tachando bits en una dirección. En 2D es lo mismo, pero en dos niveles.
+
+Empezás en la fila $x$. Preguntás "¿qué bloques de filas componen mi prefijo?" — los mismos que en 1D: quitás el último bit, sumás el bloque, repetís. Pero cada vez que llegás a un bloque de filas, **adentro** hacés la misma pregunta para las columnas: "¿qué bloques de columnas componen mi prefijo?" — quitás el último bit de $y$, sumás, repetís.
+
+Es un "tachar bits" dentro de otro "tachar bits".
+
+> [!NOTE]
+> **Interpretación:** El nivel externo pregunta "¿qué bloques de filas necesito?" Y para cada bloque de filas, el nivel interno pregunta "¿qué bloques de columnas necesito?"
+>
+> Es exactamente lo que ya sabías hacer, pero repetido una vez por cada dimensión.
+
+Esto es lo que acabamos de describir, en forma compacta:
+
+```
+prefix_2d(x, y):
+    sum = 0
+    i = x
+    while i > 0:                 ← bajo por filas (quito bits)
+        j = y
+        while j > 0:             ← para cada bloque de filas, bajo por columnas
+            sum += BIT[i][j]
+            j -= j & -j          ← quito último bit en columnas
+        i -= i & -i              ← quito último bit en filas
+    return sum
+```
+
+Veámoslo con un ejemplo concreto. Calculemos prefix_2d(6, 5) en una grilla de 8×8:
+
+```
+Empiezo en fila i=6 (110), columna j=5 (101)
+
+── Fila i=6 (110): último bit = 2, cubre filas 5-6
+      │
+      ├── Columna j=5 (101): último bit = 1
+      │   → sumo BIT[6][5] (cubre filas 5-6, col 5)
+      │   → quito bit: 101 → 100 = 4
+      │
+      ├── Columna j=4 (100): último bit = 4
+      │   → sumo BIT[6][4] (cubre filas 5-6, cols 1-4)
+      │   → quito bit: 100 → 000 = 0
+      │
+      └── j=0 → terminé columnas para esta fila
+      
+   Quito bit de fila: 110 → 100 = 4
+
+── Fila i=4 (100): último bit = 4, cubre filas 1-4
+      │
+      ├── Columna j=5 (101): último bit = 1
+      │   → sumo BIT[4][5] (cubre filas 1-4, col 5)
+      │   → quito bit: 101 → 100 = 4
+      │
+      ├── Columna j=4 (100): último bit = 4
+      │   → sumo BIT[4][4] (cubre filas 1-4, cols 1-4)
+      │   → quito bit: 100 → 000 = 0
+      │
+      └── j=0 → terminé columnas para esta fila
+
+   Quito bit de fila: 100 → 000 = 0
+
+── i=0 → TERMINÉ
+```
+
+Resultado: sumé exactamente 4 bloques:
+
+```
+BIT[6][5] → rectángulo filas 5-6, col 5        (2×1 celdas)
+BIT[6][4] → rectángulo filas 5-6, cols 1-4     (2×4 celdas)
+BIT[4][5] → rectángulo filas 1-4, col 5        (4×1 celdas)
+BIT[4][4] → rectángulo filas 1-4, cols 1-4     (4×4 celdas)
+```
+
+Juntos cubren exactamente todo el rectángulo de (1,1) a (6,5) — sin solapamiento, sin huecos. ✓
+
+> [!NOTE]
+> Fijate cómo funciona: los bits de la fila (6 = 110 → dos bloques de filas) se combinan con los bits de la columna (5 = 101 → dos bloques de columnas). Total de bloques: 2 × 2 = 4. Cada par (bloque de filas, bloque de columnas) es un rectángulo que sumamos.
+
+---
+
+### Actualizar: "La celda (x,y) cambió"
+
+Cuando una celda cambia, necesitás avisar a todos los bloques que la contienen. En 1D subías en una dirección. En 2D, subís en ambas.
+
+Empezás en la fila $x$. Preguntás "¿qué bloques de filas me contienen?" — sumás el último bit, subís. Y para cada bloque de filas donde parás, hacés lo mismo con las columnas: "¿qué bloques de columnas me contienen?" — sumás el último bit de $y$, subís.
+
+> [!TIP]
+> **La misma simetría de siempre:**
+> - Consultar = bajar en ambas dimensiones (quitar bits) → "¿qué bloques componen mi prefijo?"
+> - Actualizar = subir en ambas dimensiones (sumar bits) → "¿qué bloques me contienen?"
+>
+> Si entendiste la simetría en 1D, ya la entendiste en 2D.
+
+En forma compacta:
+
+```
+update_2d(x, y, delta):
+    i = x
+    while i <= N:                ← subo por filas (sumo bits)
+        j = y
+        while j <= M:            ← para cada fila, subo por columnas
+            BIT[i][j] += delta
+            j += j & -j          ← sumo último bit en columnas
+        i += i & -i              ← sumo último bit en filas
+```
+
+---
+
+### Consultar un rectángulo que no empieza en (1,1)
+
+Hasta ahora solo podemos calcular prefijos desde (1,1). Pero si queremos un rectángulo arbitrario — por ejemplo de (2,2) a (3,4) — necesitamos un truco.
+
+En 1D el truco era restar dos prefijos. En 2D necesitamos **cuatro** prefijos. ¿Por qué?
+
+Pensalo así. Queremos solo la parte sombreada:
+
+```
+     col1  col2  col3  col4
+fila1  ·     ·     ·     ·
+fila2  ·    ██    ██    ██    ← queremos esto
+fila3  ·    ██    ██    ██    ← y esto
+fila4  ·     ·     ·     ·
+```
+
+El prefijo P(3,4) nos da TODO desde (1,1) hasta (3,4). Pero incluye cosas que no queremos: la fila 1 completa y la columna 1 completa.
+
+Si restamos P(1,4) (la fila de arriba completa), quitamos lo que sobra arriba.
+Si restamos P(3,1) (la columna izquierda completa), quitamos lo que sobra a la izquierda.
+
+Pero la celda (1,1) se restó **dos veces** (una por cada resta). Hay que devolverla sumando P(1,1).
+
+```
+TODO              - ARRIBA         - IZQUIERDA      + ESQUINA
+┌─────────────┐   ┌─────────────┐   ┌──┐            ┌──┐
+│  ·  ·  ·  · │   │  ·  ·  ·  · │   │· │            │· │
+│  · ██ ██ ██ │   └─────────────┘   │· │            └──┘
+│  · ██ ██ ██ │                      │· │
+└─────────────┘                      └──┘
+
+P(3,4)            - P(1,4)          - P(3,1)         + P(1,1)
+```
+
+> [!IMPORTANT]
+> **Inclusión-exclusión:** al restar dos regiones que se solapan, la zona de solapamiento se resta dos veces. Hay que sumarla de vuelta.
+
+La fórmula:
+
+$$
+\text{query}(x_1, y_1, x_2, y_2) = P(x_2, y_2) - P(x_1-1, y_2) - P(x_2, y_1-1) + P(x_1-1, y_1-1)
+$$
+
+---
+
+### Complejidad
+
+| Operación | 1D | 2D |
+|-----------|----|----|
+| Consulta | O(log n) | O(log n × log m) |
+| Actualización puntual | O(log n) | O(log n × log m) |
+
+Para una matriz de 1000×1000: como máximo $10 \times 10 = 100$ operaciones. Muy rápido.
+
+---
+
+### El arreglo de diferencias en 2D
+
+En 1D, la diferencia era simple: "cuánto cambia esta posición respecto a la anterior".
+
+```
+D[i] = A[i] - A[i-1]
+```
+
+Y la propiedad mágica era: si sumás D[1] + D[2] + ... + D[i], recuperás A[i].
+
+En 2D, la idea es la misma pero necesitás considerar **dos vecinos** (el de arriba y el de la izquierda). La diferencia 2D se define así:
+
+```
+D[i][j] = A[i][j] - A[i-1][j] - A[i][j-1] + A[i-1][j-1]
+```
+
+¿Por qué 4 términos? Porque estás midiendo "cuánto aporta esta celda que NO estaba ya cubierto por su vecino de arriba ni por su vecino de la izquierda". Y como la esquina diagonal se restó dos veces (una por cada vecino), hay que devolverla.
+
+Es inclusión-exclusión otra vez — pero al revés: en vez de reconstruir una suma, estás **extrayendo** la contribución pura de cada celda.
+
+**La propiedad se mantiene:** si sumás todas las diferencias 2D desde (1,1) hasta (i,j), recuperás el valor original:
+
+```
+Σ Σ D[x][y] para x=1..i, y=1..j  =  A[i][j]
+```
+
+Ejemplo con nuestra matriz:
+
+```
+A[2][3] = 7
+
+D[2][3] = A[2][3] - A[1][3] - A[2][2] + A[1][2]
+         = 7 - 3 - 6 + 2
+         = 0
+```
+
+¿Por qué da 0? Porque en esta matriz los valores crecen uniformemente — no hay "saltos sorpresa" en la celda (2,3). La diferencia solo es distinta de cero donde hay un cambio que no se explica por los vecinos.
+
+> [!NOTE]
+> **Interpretación:** La diferencia 2D de una celda te dice "¿cuánto cambia esta celda que no se predecía mirando sus vecinos?" Si es 0, la celda es una continuación natural de su entorno. Si es distinta de 0, hay un "salto" en ese punto.
+
+---
+
+### ¿Y si quiero actualizar un rectángulo completo en 2D?
+
+En 1D descubrimos que actualizar un rango solo requería tocar **2 posiciones** en el arreglo de diferencias: una donde se enciende y otra donde se apaga.
+
+En 2D es la misma idea, pero con **4 posiciones**. ¿Por qué 4? Porque un rectángulo tiene 4 esquinas.
+
+Supongamos que queremos sumar Δ a todo el rectángulo $(x_1, y_1)$ hasta $(x_2, y_2)$. En la matriz de diferencias 2D, solo tocamos:
+
+```
+D[x1][y1]       += Δ     ← encender esquina superior izquierda
+D[x1][y2+1]     -= Δ     ← apagar borde derecho
+D[x2+1][y1]     -= Δ     ← apagar borde inferior
+D[x2+1][y2+1]   += Δ     ← corregir la esquina (devolver lo restado de más)
+```
+
+¿Por qué el último suma en vez de restar? Por la misma razón que en la consulta por inclusión-exclusión: al "apagar" el borde derecho y el borde inferior, la esquina inferior derecha se apagó **dos veces**. Hay que devolverla.
+
+Visualmente:
+
+```
+         col1    col_y1    col_y2   col_y2+1
+fila_x1   │      +Δ ──────────── -Δ
+           │       │  ██  ██  ██  │
+           │       │  ██  ██  ██  │
+fila_x2   │       │  ██  ██  ██  │
+fila_x2+1 │      -Δ ──────────── +Δ
+```
+
+> [!TIP]
+> **La metáfora del interruptor en 2D:**
+> - En 1D: abrís la llave en $l$, cerrás en $r+1$ → 2 puntos
+> - En 2D: abrís en una esquina, cerrás en dos bordes, corregís la esquina opuesta → 4 puntos
+>
+> Misma lógica, una dimensión más.
+
+Si además necesitás **consulta de rango sobre esa misma estructura** (range update + range query en 2D), necesitarías 4 BIT 2D — el equivalente al doble Fenwick pero en dos dimensiones. Existe, pero es mucho menos común en la práctica.
+
+---
+
+### Lo que necesitás recordar del 2D
+
+> [!NOTE]
+> **Resumen 2D — todo es 1D aplicado por cada dimensión:**
+> | Concepto en 1D | Extensión en 2D |
+> |---|---|
+> | Bloque = segmento | Bloque = rectángulo |
+> | Quitar/sumar 1 bit | Quitar/sumar 1 bit por fila Y por columna |
+> | Rango = 2 prefijos | Rectángulo = 4 prefijos |
+> | Diferencias en 2 puntos | Diferencias en 4 esquinas |
+> | Doble Fenwick (2 BITs) | Cuádruple Fenwick (4 BITs) |
+
+</details>
+
+---
+
+<details>
+<summary><strong>Parte 5: Implementación</strong></summary>
+
 ## Parte 5: El código (como confirmación, no como punto de partida)
 
 Este código no es lo que tenés que memorizar. Es la **consecuencia** de todo lo anterior. Cada línea corresponde a algo que ya entendiste.
@@ -856,7 +1206,7 @@ Este código no es lo que tenés que memorizar. Es la **consecuencia** de todo l
 > **Antes de ver la implementación, intentá escribirla vos.** Si entendiste las partes anteriores, tenés todo lo necesario. Usá las 6 ideas del resumen mental como guía. Después compará con lo que hay abajo.
 
 <details>
-<summary>🔓 Fenwick 1D (clásico) — Intentá implementarlo antes de ver</summary>
+<summary>🔓 Fenwick clásico (point update + range query) — Intentá implementarlo antes de ver</summary>
 
 ### Fenwick clásico
 
@@ -920,7 +1270,7 @@ int main() {
 </details>
 
 <details>
-<summary>🔓 Doble Fenwick — Intentá implementarlo antes de ver</summary>
+<summary>🔓 Fenwick doble (range update + range query) — Intentá implementarlo antes de ver</summary>
 
 ### Fenwick doble (range update + range query)
 
@@ -1001,7 +1351,194 @@ int main() {
 
 </details>
 
----
+<details>
+<summary>🔓 Fenwick 2D (matrix point update + rectangle query) — Intentá implementarlo antes de ver</summary>
+
+### Fenwick 2D
+
+```cpp
+#include <iostream>
+using namespace std;
+
+const int MAXN = 105;
+int BIT[MAXN][MAXN];
+int N, M;  // filas, columnas
+
+// Actualización: subir en ambas dimensiones
+void update(int x, int y, int delta) {
+    for (int i = x; i <= N; i += i & (-i))        // subo por filas
+        for (int j = y; j <= M; j += j & (-j))    // subo por columnas
+            BIT[i][j] += delta;
+}
+
+// Consulta de prefijo 2D: suma del rectángulo (1,1) hasta (x,y)
+int prefix(int x, int y) {
+    int sum = 0;
+    for (int i = x; i > 0; i -= i & (-i))         // bajo por filas
+        for (int j = y; j > 0; j -= j & (-j))     // bajo por columnas
+            sum += BIT[i][j];
+    return sum;
+}
+
+// Consulta de rectángulo arbitrario: inclusión-exclusión
+int query(int x1, int y1, int x2, int y2) {
+    return prefix(x2, y2)
+         - prefix(x1 - 1, y2)
+         - prefix(x2, y1 - 1)
+         + prefix(x1 - 1, y1 - 1);
+}
+
+int main() {
+    N = 4; M = 4;
+
+    // Llenar la matriz:
+    // [1,  2,  3,  4 ]
+    // [5,  6,  7,  8 ]
+    // [9,  10, 11, 12]
+    // [13, 14, 15, 16]
+    int val = 1;
+    for (int i = 1; i <= N; i++)
+        for (int j = 1; j <= M; j++)
+            update(i, j, val++);
+
+    // query(2,2,3,4) = 6+7+8+10+11+12 = 54
+    cout << "query(2,2,3,4) = " << query(2, 2, 3, 4) << endl;  // 54
+
+    // query(1,1,4,4) = suma de toda la matriz = 136
+    cout << "query(1,1,4,4) = " << query(1, 1, 4, 4) << endl;  // 136
+
+    // Actualizar celda (2,3) += 100
+    update(2, 3, 100);
+
+    // query(2,2,3,4) = 6+107+8+10+11+12 = 154
+    cout << "query(2,2,3,4) = " << query(2, 2, 3, 4) << endl;  // 154
+
+    return 0;
+}
+```
+
+</details>
+
+<details>
+<summary>🔓 Fenwick 2D (range update + range query) — Intentá implementarlo antes de ver</summary>
+
+### Fenwick 2D con range update + range query
+
+```cpp
+#include <iostream>
+using namespace std;
+
+const int MAXN = 105;
+int N, M;
+
+// Necesitamos 4 BIT 2D (equivalente al doble Fenwick en 1D, pero en 2D)
+long long B1[MAXN][MAXN];  // almacena D[i][j]
+long long B2[MAXN][MAXN];  // almacena i * D[i][j]
+long long B3[MAXN][MAXN];  // almacena j * D[i][j]
+long long B4[MAXN][MAXN];  // almacena i * j * D[i][j]
+
+// Point update sobre un BIT 2D (subir en ambas dimensiones)
+void bit_update(long long bit[][MAXN], int x, int y, long long val) {
+    for (int i = x; i <= N; i += i & (-i))
+        for (int j = y; j <= M; j += j & (-j))
+            bit[i][j] += val;
+}
+
+// Prefix query sobre un BIT 2D (bajar en ambas dimensiones)
+long long bit_prefix(long long bit[][MAXN], int x, int y) {
+    long long sum = 0;
+    for (int i = x; i > 0; i -= i & (-i))
+        for (int j = y; j > 0; j -= j & (-j))
+            sum += bit[i][j];
+    return sum;
+}
+
+// Range update: sumar delta al rectángulo (x1,y1) a (x2,y2)
+// Toca 4 esquinas en cada uno de los 4 BITs
+void range_update(int x1, int y1, int x2, int y2, long long delta) {
+    // Para cada esquina, actualizamos los 4 BITs
+    // Esquina (x, y) con signo s:
+    auto touch = [&](int x, int y, long long s) {
+        bit_update(B1, x, y, s * delta);
+        bit_update(B2, x, y, s * delta * x);
+        bit_update(B3, x, y, s * delta * y);
+        bit_update(B4, x, y, s * delta * x * y);
+    };
+
+    touch(x1,     y1,     +1);  // encender
+    touch(x1,     y2 + 1, -1);  // apagar derecho
+    touch(x2 + 1, y1,     -1);  // apagar abajo
+    touch(x2 + 1, y2 + 1, +1);  // corregir esquina
+}
+
+// Prefix sum: suma de (1,1) hasta (x,y)
+// Fórmula 2D análoga a (i+1)*S1 - S2 en 1D
+long long prefix(int x, int y) {
+    return (long long)(x + 1) * (y + 1) * bit_prefix(B1, x, y)
+         - (long long)(y + 1) * bit_prefix(B2, x, y)
+         - (long long)(x + 1) * bit_prefix(B3, x, y)
+         + bit_prefix(B4, x, y);
+}
+
+// Range query: suma del rectángulo (x1,y1) a (x2,y2)
+// Inclusión-exclusión con 4 prefijos
+long long query(int x1, int y1, int x2, int y2) {
+    return prefix(x2, y2)
+         - prefix(x1 - 1, y2)
+         - prefix(x2, y1 - 1)
+         + prefix(x1 - 1, y1 - 1);
+}
+
+int main() {
+    N = 4; M = 4;
+
+    // range_update(2,2,3,4, +3): sumar 3 al rectángulo (2,2)-(3,4)
+    range_update(2, 2, 3, 4, 3);
+
+    // La matriz ahora:
+    // [0, 0, 0, 0]
+    // [0, 3, 3, 3]
+    // [0, 3, 3, 3]
+    // [0, 0, 0, 0]
+
+    cout << "query(2,2,3,4) = " << query(2, 2, 3, 4) << endl;  // 18
+    cout << "query(1,1,4,4) = " << query(1, 1, 4, 4) << endl;  // 18
+    cout << "query(2,3,3,4) = " << query(2, 3, 3, 4) << endl;  // 12
+
+    // Otro update: sumar 5 a todo el rectángulo (1,1)-(4,4)
+    range_update(1, 1, 4, 4, 5);
+
+    // Ahora:
+    // [5, 5, 5, 5]
+    // [5, 8, 8, 8]
+    // [5, 8, 8, 8]
+    // [5, 5, 5, 5]
+
+    cout << "\nDespues de range_update(1,1,4,4, +5):" << endl;
+    cout << "query(1,1,4,4) = " << query(1, 1, 4, 4) << endl;  // 98
+    cout << "query(2,2,3,4) = " << query(2, 2, 3, 4) << endl;  // 48
+
+    return 0;
+}
+```
+
+**¿Por qué 4 BITs?** Es la extensión del doble Fenwick 1D a 2D:
+
+- En 1D: la fórmula $\text{prefix}(i) = (i+1) \cdot S_1 - S_2$ necesita **2 sumas** → 2 BITs
+- En 2D: la fórmula tiene **4 términos** (combinaciones de multiplicar por $x$, por $y$, por ambos, o por ninguno) → 4 BITs
+
+Cada BIT almacena una variante de la diferencia 2D:
+| BIT | Almacena | Para qué |
+|-----|----------|----------|
+| B1 | $D[i][j]$ | La diferencia pura |
+| B2 | $i \cdot D[i][j]$ | Corrección por posición de fila |
+| B3 | $j \cdot D[i][j]$ | Corrección por posición de columna |
+| B4 | $i \cdot j \cdot D[i][j]$ | Corrección cruzada |
+
+</details>
+
+</details>
+
 
 ## Problemas para practicar
 
@@ -1030,6 +1567,22 @@ int main() {
 | [Polynomial Queries](https://cses.fi/problemset/task/1736) | CSES | Difícil |
 | [Subarray Sum Queries](https://cses.fi/problemset/task/1190) | CSES | Difícil |
 | [E. Turn Off The TV](https://codeforces.com/contest/863/problem/E) | Codeforces | Difícil |
+
+### Fenwick 2D (point update + rectangle query)
+
+| Problema | Plataforma | Dificultad |
+|----------|-----------|------------|
+| [Forest Queries](https://cses.fi/problemset/task/1652) | CSES | Media |
+| [2D Region Sum Query - Mutable](https://leetcode.com/problems/range-sum-query-2d-mutable/) | LeetCode | Difícil |
+| [Matrix Sum Queries](https://www.spoj.com/problems/MATSUM/) | SPOJ | Media |
+| [Stars](https://acm.timus.ru/problem.aspx?space=1&num=1028) | Timus | Media |
+
+### Fenwick 2D (range update + range query)
+
+| Problema | Plataforma | Dificultad |
+|----------|-----------|------------|
+| [Forest Queries II](https://cses.fi/problemset/task/1739) | CSES | Difícil |
+| [Template: 2D BIT Range Update](https://codeforces.com/blog/entry/88013) | Codeforces (blog) | Referencia |
 
 ### Desafíos avanzados
 
