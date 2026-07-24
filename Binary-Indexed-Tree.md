@@ -195,7 +195,10 @@ i = 7 = 111 → tres tareas pendientes
               └─── bloque de tamaño 4 → uso y tacho → queda 000 = 0 → FIN
 ```
 
-No necesitás memorizar la operación. Necesitás recordar: **cada bit es un bloque, quitar un bit es tachar un bloque.**
+No necesitás memorizar la operación. Necesitás recordar:
+
+> [!TIP]
+> **Cada bit es un bloque, quitar un bit es tachar un bloque.**
 
 ---
 
@@ -232,15 +235,12 @@ Es escalar una pirámide: cada paso te lleva un nivel arriba.
 
 ### La simetría hermosa
 
-```
-Consultar: bajo por la estructura quitando bits
-           "¿Qué bloques componen mi prefijo?"
-
-Actualizar: subo por la estructura sumando bits
-            "¿Qué bloques me contienen?"
-```
-
-Son el mismo recorrido en direcciones opuestas. Si entendés uno, entendés el otro.
+> [!NOTE]
+> **Consultar:** bajo por la estructura quitando bits → "¿Qué bloques componen mi prefijo?"
+>
+> **Actualizar:** subo por la estructura sumando bits → "¿Qué bloques me contienen?"
+>
+> Son el mismo recorrido en direcciones opuestas. Si entendés uno, entendés el otro.
 
 ---
 
@@ -279,9 +279,10 @@ Pero... ¿qué pasa si querés actualizar un rango completo de golpe?
 
 ---
 
-**Pausa.** Hasta acá, entendés el Fenwick completo: qué es un bloque, por qué su tamaño es el último bit, cómo bajar tachando bits para consultar, cómo subir por carry para actualizar. Eso es todo lo que necesitás para problemas donde cambiás un solo elemento a la vez.
-
-Pero hay problemas donde necesitás cambiar mil elementos de golpe. Y ahí el Fenwick clásico se queda corto. Lo que sigue es cómo lo resolvemos — sin tirar nada de lo que ya sabés, sino construyendo encima.
+> [!NOTE]
+> **Pausa.** Hasta acá, entendés el Fenwick completo: qué es un bloque, por qué su tamaño es el último bit, cómo bajar tachando bits para consultar, cómo subir por carry para actualizar. Eso es todo lo que necesitás para problemas donde cambiás un solo elemento a la vez.
+>
+> Pero hay problemas donde necesitás cambiar mil elementos de golpe. Y ahí el Fenwick clásico se queda corto. Lo que sigue es cómo lo resolvemos — sin tirar nada de lo que ya sabés, sino construyendo encima.
 
 ---
 
@@ -348,6 +349,7 @@ Después: D = [3, +5,  0,  0, -5]
 
 Esto es el descubrimiento central:
 
+> [!IMPORTANT]
 > **Actualizar un rango [l, r] en el arreglo de diferencias es simplemente:**
 > - D[l] += Δ (enciende el incremento)
 > - D[r+1] -= Δ (apaga el incremento)
@@ -652,10 +654,10 @@ Y al distribuir la suma, el peso variable **desaparece** y queda reemplazado por
 - La k se absorbe dentro de la segunda suma (cada D[k] se guarda ya multiplicada por k)
 - Resultado: dos consultas simples en vez de una consulta imposible
 
-Pensalo así:
-- **BIT1** sabe **cuánto incremento se acumuló** hasta cada posición (almacena $D[k]$)
-- **BIT2** sabe **dónde se produjo cada cambio** (almacena $k \cdot D[k]$)
-- **Juntos** reconstruyen exactamente cuánto contribuye cada incremento a la suma total
+> [!TIP]
+> - **BIT1** sabe **cuánto incremento se acumuló** hasta cada posición (almacena $D[k]$)
+> - **BIT2** sabe **dónde se produjo cada cambio** (almacena $k \cdot D[k]$)
+> - **Juntos** reconstruyen exactamente cuánto contribuye cada incremento a la suma total
 
 ---
 
@@ -779,7 +781,8 @@ $$
 
 $D[2]$ aparece en $A[2], A[3], A[4], A[5]$ = 4 veces ✓
 
-El primer Fenwick siempre da de más. El segundo siempre corrige. Y la cantidad que corrige es exactamente la posición donde está el dato. Por eso BIT2 multiplica por la posición: para que al sumar, reste las copias justas.
+> [!IMPORTANT]
+> El primer Fenwick siempre da de más. El segundo siempre corrige. Y la cantidad que corrige es exactamente la posición donde está el dato. Por eso BIT2 multiplica por la posición: para que al sumar, reste las copias justas.
 
 ---
 
@@ -794,8 +797,7 @@ Cuando hacés range_update(l, r, Δ), lo que realmente pasa es:
 
 No es magia. Es mantener la consistencia: si BIT2 almacena $k \cdot D[k]$, y $D[k]$ cambia, el producto cambia proporcionalmente.
 
-**En palabras simples:**
-
+> [!TIP]
 > Hago un range_update(l, r, Δ). Eso significa:
 > - "Abro la llave en l" → le aviso a ambos Fenwick
 > - "Cierro la llave en r+1" → le aviso a ambos Fenwick
@@ -863,9 +865,12 @@ No se inventó: se descubrió al hacer álgebra sobre "cuántas veces contribuye
 
 Si alguien te pregunta "¿por qué el Fenwick doble tiene DOS árboles?", tu respuesta debería ser algo como:
 
+> [!NOTE]
 > "Porque cuando sumo muchos A[k], cada diferencia D[j] aparece un número diferente de veces, y ese número depende de la consulta. No puedo meter eso en un solo Fenwick porque los pesos cambian. Pero si separo el peso en dos partes — una que depende de la consulta y otra que depende de la posición del dato — cada parte es una suma fija que sí cabe en un Fenwick."
 
 Si podés decir eso (o algo equivalente), no necesitás mirar el código nunca más.
+
+---
 
 ---
 
@@ -1008,6 +1013,8 @@ int main() {
     return 0;
 }
 ```
+
+---
 
 ## Problemas para practicar
 
