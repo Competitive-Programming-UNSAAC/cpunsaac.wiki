@@ -45,7 +45,7 @@ Si todos los bloques fueran del mismo tamaño, no ganaríamos mucho. El truco de
 
 Acá viene la regla:
 
-> El bloque en la posición `i` cubre tantos elementos como el **último 1 del número `i` escrito en binario**.
+> El bloque en la posición $i$ cubre tantos elementos como el **último 1 del número $i$ escrito en binario**.
 
 Ejemplo:
 
@@ -54,7 +54,7 @@ Posición 6 = 110 en binario
                 ^
                 └── el último 1 vale 2
 
-Entonces BIT[6] guarda la suma de 2 elementos: A[5] + A[6]
+Entonces $BIT[6]$ guarda la suma de $2$ elementos: $A[5] + A[6]$
 ```
 
 ```
@@ -62,7 +62,7 @@ Posición 4 = 100 en binario
               ^
               └── el último 1 vale 4
 
-Entonces BIT[4] guarda la suma de 4 elementos: A[1] + A[2] + A[3] + A[4]
+Entonces $BIT[4]$ guarda la suma de $4$ elementos: $A[1] + A[2] + A[3] + A[4]$
 ```
 
 ```
@@ -70,23 +70,23 @@ Posición 7 = 111 en binario
                 ^
                 └── el último 1 vale 1
 
-Entonces BIT[7] guarda solo A[7]
+Entonces $BIT[7]$ guarda solo $A[7]$
 ```
 
 Veamos todos para un arreglo de 8 elementos:
 
 | Posición | Binario | Último 1 | Cubre |
 |----------|---------|----------|-------|
-| 1 | `001` | 1 | A[1] |
-| 2 | `010` | 2 | A[1..2] |
-| 3 | `011` | 1 | A[3] |
-| 4 | `100` | 4 | A[1..4] |
-| 5 | `101` | 1 | A[5] |
-| 6 | `110` | 2 | A[5..6] |
-| 7 | `111` | 1 | A[7] |
-| 8 | `1000` | 8 | A[1..8] |
+| 1 | $001$ | 1 | $A[1]$ |
+| 2 | $010$ | 2 | $A[1..2]$ |
+| 3 | $011$ | 1 | $A[3]$ |
+| 4 | $100$ | 4 | $A[1..4]$ |
+| 5 | $101$ | 1 | $A[5]$ |
+| 6 | $110$ | 2 | $A[5..6]$ |
+| 7 | $111$ | 1 | $A[7]$ |
+| 8 | $1000$ | 8 | $A[1..8]$ |
 
-¿Ves el patrón? Los impares siempre cubren 1 solo elemento. Las potencias de 2 cubren bloques grandes. Los demás están en el medio.
+¿Ves el patrón? Los impares siempre cubren $1$ solo elemento. Las potencias de $2$ cubren bloques grandes. Los demás están en el medio.
 
 Visualmente, la estructura se ve así (cada nodo muestra qué rango cubre):
 
@@ -116,35 +116,35 @@ Los nodos más altos cubren rangos más grandes. Cuando consultás un prefijo, b
 
 ### ¿Por qué funciona esta elección?
 
-Porque cualquier número se puede escribir como suma de potencias de 2 distintas. Y eso significa que cualquier prefijo (la suma de los primeros `i` elementos) se puede armar combinando **exactamente los bloques que corresponden a los bits encendidos de `i`**.
+Porque cualquier número se puede escribir como suma de potencias de $2$ distintas. Y eso significa que cualquier prefijo (la suma de los primeros $i$ elementos) se puede armar combinando **exactamente los bloques que corresponden a los bits encendidos de $i$**.
 
-Ejemplo: quiero la suma de los primeros 7 elementos.
+Ejemplo: quiero la suma de los primeros $7$ elementos.
 
 ```
 7 = 111 en binario = tiene 3 bits encendidos
 ```
 
-Entonces necesito exactamente 3 bloques:
-- El bloque de tamaño 4 (posiciones 1-4)
-- El bloque de tamaño 2 (posiciones 5-6)
-- El bloque de tamaño 1 (posición 7)
+Entonces necesito exactamente $3$ bloques:
+- El bloque de tamaño $4$ (posiciones 1-4)
+- El bloque de tamaño $2$ (posiciones 5-6)
+- El bloque de tamaño $1$ (posición 7)
 
-¿Cuántos bloques necesito en el peor caso? Tantos como bits puede tener el número. Para un arreglo de tamaño `n`, eso es como máximo `log₂(n)`. Para un arreglo de un millón de elementos, son como máximo 20 operaciones.
+¿Cuántos bloques necesito en el peor caso? Tantos como bits puede tener el número. Para un arreglo de tamaño $n$, eso es como máximo $\log_2(n)$. Para un arreglo de un millón de elementos, son como máximo $20$ operaciones.
 
 **Eso es lo que hace al Fenwick rápido: descompone cualquier suma en pocos bloques grandes.**
 
 ---
 
-### Consultar: "¿Cuánto suman los primeros i elementos?"
+### Consultar: "¿Cuánto suman los primeros $i$ elementos?"
 
 El proceso es directo una vez que entendés la idea de los bloques:
 
-1. Empezás en la posición `i`
-2. Sumás el bloque que está ahí (BIT[i])
-3. Quitás el último bit de `i` → eso te lleva al bloque anterior
+1. Empezás en la posición $i$
+2. Sumás el bloque que está ahí ($BIT[i]$)
+3. Quitás el último bit de $i$ → eso te lleva al bloque anterior
 4. Repetís hasta que no queden bits
 
-Ejemplo concreto con `A = [5, 2, 1, 7, 4, 8, 6, 3]`:
+Ejemplo concreto con $A = [5, 2, 1, 7, 4, 8, 6, 3]$:
 
 ```
 BIT[1] = 5          (solo A[1])
@@ -157,7 +157,7 @@ BIT[7] = 6          (solo A[7])
 BIT[8] = 36         (todo)
 ```
 
-Quiero `prefix(6)` (sumar los primeros 6):
+Quiero $\text{Prefix}(6)$ (sumar los primeros 6):
 
 ```
 Empiezo en i = 6 (binario: 110)
@@ -175,17 +175,17 @@ Resultado: 12 + 15 = 27
 
 Verificación: $5 + 2 + 1 + 7 + 4 + 8 = 27$ ✓
 
-**Lo que hiciste:** tomaste el número 6 (que en binario tiene 2 bits encendidos), y usaste exactamente 2 bloques para reconstruir la suma. Rápido.
+**Lo que hiciste:** tomaste el número $6$ (que en binario tiene $2$ bits encendidos), y usaste exactamente $2$ bloques para reconstruir la suma. Rápido.
 
 ---
 
 ### Lo que significa "quitar el último bit"
 
-Cuando hacés `i = i - (i & -i)`, lo que estás diciendo es:
+Cuando hacés $i = i - (i \land -i)$, lo que estás diciendo es:
 
 > "Ya usé el bloque que corresponde a este bit. Lo tacho y paso al siguiente."
 
-Es como una lista de tareas. El número binario de `i` ES tu lista: cada 1 es un bloque pendiente. Cada vez que quitás un 1, tachás una tarea.
+Es como una lista de tareas. El número binario de $i$ ES tu lista: cada $1$ es un bloque pendiente. Cada vez que quitás un $1$, tachás una tarea.
 
 ```
 i = 7 = 111 → tres tareas pendientes
@@ -202,7 +202,7 @@ No necesitás memorizar la operación. Necesitás recordar:
 
 ---
 
-### Actualizar: "El elemento i cambió"
+### Actualizar: "El elemento $i$ cambió"
 
 Cuando un elemento cambia, necesitás actualizar todos los bloques que lo contienen. ¿Cuáles son?
 
@@ -223,7 +223,7 @@ i = 8 (1000) → actualizo BIT[8] (cubre [1-8], incluye posición 3 ✓)
   Sumo último bit: 1000 + 1000 = 10000 = 16 > 8 → FIN
 ```
 
-Solo tocaste 3 nodos. Rápido.
+Solo tocaste $3$ nodos. Rápido.
 
 **Lo que significa "sumar el último bit":**
 
@@ -244,15 +244,15 @@ Es escalar una pirámide: cada paso te lleva un nivel arriba.
 
 ---
 
-### Consultar un rango [l, r]
+### Consultar un rango $[l, r]$
 
-Si ya sabés calcular "la suma de los primeros i elementos" (el prefijo), entonces la suma de un rango es trivial:
+Si ya sabés calcular "la suma de los primeros $i$ elementos" (el prefijo), entonces la suma de un rango es trivial:
 
 $$
 \text{suma}(l, r) = \text{prefijo}(r) - \text{prefijo}(l - 1)
 $$
 
-¿Por qué? Porque el prefijo hasta `r` contiene todo desde 1 hasta `r`. Si le restás el prefijo hasta `l-1`, te queda solo la parte de `l` a `r`.
+¿Por qué? Porque el prefijo hasta $r$ contiene todo desde $1$ hasta $r$. Si le restás el prefijo hasta $l-1$, te queda solo la parte de $l$ a $r$.
 
 ```
 Prefijo(6):  [5, 2, 1, 7, 4, 8] = 27
@@ -268,10 +268,10 @@ Lo que necesitás recordar:
 
 | Concepto | Significado |
 |----------|-------------|
-| BIT[i] | La suma de un bloque que termina en `i`, de tamaño = último bit de `i` |
+| $BIT[i]$ | La suma de un bloque que termina en $i$, de tamaño = último bit de $i$ |
 | Consulta | Recorro los bloques que forman mi prefijo (quito bits = bajo) |
 | Actualización | Recorro los bloques que me contienen (sumo bits = subo) |
-| Rango [l, r] | Resto dos prefijos: prefijo(r) - prefijo(l-1) |
+| Rango $[l, r]$ | Resto dos prefijos: $\text{prefijo}(r) - \text{prefijo}(l-1)$ |
 
 Con esto podés hacer **actualización puntual** y **consulta de rango**. Ambas en tiempo logarítmico.
 
@@ -290,9 +290,9 @@ Pero... ¿qué pasa si querés actualizar un rango completo de golpe?
 
 ### El problema
 
-Hasta ahora cambiabas un elemento a la vez. Pero imaginate que necesitás sumar 5 a mil posiciones consecutivas. Con el Fenwick clásico, serían mil actualizaciones separadas. Cada una toma O(log n), así que en total es O(1000 × log n). Eso ya no es eficiente.
+Hasta ahora cambiabas un elemento a la vez. Pero imaginate que necesitás sumar $5$ a mil posiciones consecutivas. Con el Fenwick clásico, serían mil actualizaciones separadas. Cada una toma $O(\log n)$, así que en total es $O(1000 \times \log n)$. Eso ya no es eficiente.
 
-¿Hay forma de actualizar un rango completo tocando solo 2 posiciones?
+¿Hay forma de actualizar un rango completo tocando solo $2$ posiciones?
 
 **Sí. Y la clave es cambiar lo que almacenamos.**
 
@@ -317,7 +317,7 @@ A = [3, 3, 3, 3, 3]      → todos iguales
 D = [3, 0, 0, 0, 0]      → ninguna diferencia entre vecinos
 ```
 
-¿Qué tiene de especial? Que si sumo los primeros `i` valores de D, recupero A[i]:
+¿Qué tiene de especial? Que si sumo los primeros $i$ valores de $D$, recupero $A[i]$:
 
 ```
 D[1] + D[2] + D[3] = 3 + 0 + 0 = 3 = A[3] ✓
@@ -329,7 +329,7 @@ Funciona porque las diferencias se cancelan telescópicamente: cada "subida" se 
 
 ### ¿Por qué esto es útil para actualizar rangos?
 
-Hagamos `update(2, 4, +5)`: sumar 5 a las posiciones 2, 3, 4.
+Hagamos $\text{Update}(2, 4, +5)$: sumar $5$ a las posiciones $2, 3, 4$.
 
 ```
 Antes:  A = [3, 3, 3, 3, 3]
@@ -345,14 +345,14 @@ Después: D = [3, +5,  0,  0, -5]
               subió en l=2    bajó en r+1=5
 ```
 
-**¡Solo cambiaron 2 valores en D!** El interior del rango no cambió porque ambos vecinos subieron lo mismo (la diferencia entre ellos sigue siendo cero).
+**¡Solo cambiaron $2$ valores en $D$!** El interior del rango no cambió porque ambos vecinos subieron lo mismo (la diferencia entre ellos sigue siendo cero).
 
 Esto es el descubrimiento central:
 
 > [!IMPORTANT]
-> **Actualizar un rango [l, r] en el arreglo de diferencias es simplemente:**
-> - D[l] += Δ (enciende el incremento)
-> - D[r+1] -= Δ (apaga el incremento)
+> **Actualizar un rango $[l, r]$ en el arreglo de diferencias es simplemente:**
+> - $D[l] \mathrel{+}= \Delta$ (enciende el incremento)
+> - $D[r+1] \mathrel{-}= \Delta$ (apaga el incremento)
 
 ---
 
@@ -360,10 +360,10 @@ Esto es el descubrimiento central:
 
 Pensalo como una manguera:
 
-- En la posición `l`, abrís la llave: el agua (el incremento) empieza a fluir
-- En la posición `r+1`, cerrás la llave: el agua deja de fluir
+- En la posición $l$, abrís la llave: el agua (el incremento) empieza a fluir
+- En la posición $r+1$, cerrás la llave: el agua deja de fluir
 
-Todo lo que está entre `l` y `r` recibe agua. Lo de antes y después, no. Y para lograrlo solo necesitaste tocar dos posiciones: donde abrís y donde cerrás.
+Todo lo que está entre $l$ y $r$ recibe agua. Lo de antes y después, no. Y para lograrlo solo necesitaste tocar dos posiciones: donde abrís y donde cerrás.
 
 ```
 Posiciones:   1    2    3    4    5
@@ -397,12 +397,12 @@ Borde derecho:   A[4] subió pero A[5] no → D[5] baja
 
 ### Lo que tenemos hasta ahora
 
-Si ponemos D dentro de un Fenwick Tree, podemos:
+Si ponemos $D$ dentro de un Fenwick Tree, podemos:
 
-- **Actualizar un rango:** solo dos actualizaciones puntuales sobre D → O(log n) ✓
-- **Consultar un punto** (¿cuánto vale A[i]?): es la suma de D[1]+...+D[i] → O(log n) ✓
+- **Actualizar un rango:** solo dos actualizaciones puntuales sobre $D$ → $O(\log n)$ ✓
+- **Consultar un punto** (¿cuánto vale $A[i]$?): es la suma de $D[1]+\ldots+D[i]$ → $O(\log n)$ ✓
 
-Pero falta algo: **¿cómo consulto la SUMA de un rango?** Es decir, no solo A[i], sino A[l] + A[l+1] + ... + A[r].
+Pero falta algo: **¿cómo consulto la SUMA de un rango?** Es decir, no solo $A[i]$, sino $A[l] + A[l+1] + \ldots + A[r]$.
 
 Acá es donde la cosa se pone interesante.
 
@@ -418,7 +418,7 @@ Queremos calcular:
 prefix(i) = A[1] + A[2] + A[3] + ... + A[i]
 ```
 
-Sabemos que cada A[k] es la suma de las diferencias hasta k:
+Sabemos que cada $A[k]$ es la suma de las diferencias hasta $k$:
 
 ```
 A[1] = D[1]
@@ -435,7 +435,7 @@ prefix(3) = A[1] + A[2] + A[3]
           + D[1] + D[2] + D[3]
 ```
 
-Contemos cuántas veces aparece cada D:
+Contemos cuántas veces aparece cada $D$:
 
 ```
 D[1] aparece 3 veces (está en A[1], A[2], A[3])
@@ -449,15 +449,15 @@ Entonces:
 prefix(3) = 3·D[1] + 2·D[2] + 1·D[3]
 ```
 
-Miremos los coeficientes: 3, 2, 1. ¿De dónde sale cada uno?
+Miremos los coeficientes: $3, 2, 1$. ¿De dónde sale cada uno?
 
 - $D[1]$ está en $A[1], A[2], A[3]$ → son las posiciones 1, 2, 3. Desde la posición 1 hasta la 3: eso es $3 - 1 + 1 =$ **3**
 - $D[2]$ está en $A[2], A[3]$ → son las posiciones 2, 3. Desde la posición 2 hasta la 3: eso es $3 - 2 + 1 =$ **2**
 - $D[3]$ está en $A[3]$ → solo la posición 3. Desde la posición 3 hasta la 3: eso es $3 - 3 + 1 =$ **1**
 
-¿Ves el patrón? El coeficiente de $D[k]$ es siempre $3 - k + 1$. Y el 3 es nuestro $i$.
+¿Ves el patrón? El coeficiente de $D[k]$ es siempre $3 - k + 1$. Y el $3$ es nuestro $i$.
 
-Hagamos otro para confirmar. prefix(5):
+Hagamos otro para confirmar. $\text{Prefix}(5)$:
 
 ```
 prefix(5) = A[1] + A[2] + A[3] + A[4] + A[5]
@@ -475,12 +475,12 @@ prefix(5) = 5·D[1] + 4·D[2] + 3·D[3] + 2·D[4] + 1·D[5]
 
 El patrón es claro: **el coeficiente de $D[k]$ siempre es $i - k + 1$**.
 
-¿Por qué? Porque $D[k]$ vive dentro de $A[j]$ para todo $j \geq k$. Cuando calculamos $\text{prefix}(i)$, sumamos $A[1]$ hasta $A[i]$. $D[k]$ aparece en $A[k], A[k+1], \ldots, A[i]$. Contar desde $k$ hasta $i$ da $i - k + 1$ posiciones.
+¿Por qué? Porque $D[k]$ vive dentro de $A[j]$ para todo $j \geq k$. Cuando calculamos $\text{Prefix}(i)$, sumamos $A[1]$ hasta $A[i]$. $D[k]$ aparece en $A[k], A[k+1], \ldots, A[i]$. Contar desde $k$ hasta $i$ da $i - k + 1$ posiciones.
 
 Para un $i$ general:
 
 $$
-\text{prefix}(i) = i \cdot D[1] + (i-1) \cdot D[2] + (i-2) \cdot D[3] + \ldots + 1 \cdot D[i] = \sum_{k=1}^{i}(i - k + 1) \cdot D[k]
+\text{Prefix}(i) = i \cdot D[1] + (i-1) \cdot D[2] + (i-2) \cdot D[3] + \ldots + 1 \cdot D[i] = \sum_{k=1}^{i}(i - k + 1) \cdot D[k]
 $$
 
 Ahora tenemos la fórmula. Pero mirémosla con cuidado: hay un problema serio.
@@ -496,11 +496,11 @@ prefix(3) = 3·D[1] + 2·D[2] + 1·D[3]
 prefix(5) = 5·D[1] + 4·D[2] + 3·D[3] + 2·D[4] + 1·D[5]
 ```
 
-Mirá $D[1]$: en prefix(3) pesa 3, en prefix(5) pesa 5. **El mismo dato tiene peso diferente según qué consulta hago.**
+Mirá $D[1]$: en $\text{Prefix}(3)$ pesa $3$, en $\text{Prefix}(5)$ pesa $5$. **El mismo dato tiene peso diferente según qué consulta hago.**
 
 Un solo Fenwick Tree no puede manejar eso, porque un Fenwick suma valores fijos: no puede "cambiar el peso" de algo según quién pregunta.
 
-Pensá en qué hace un Fenwick: guarda valores en posiciones y calcula sumas de prefijos. Esos valores son FIJOS hasta que los actualicés. Pero acá, el "peso" de D[1] no es un valor fijo: depende de hasta dónde estoy sumando. No puedo meter eso adentro del Fenwick porque cambiaría con cada consulta.
+Pensá en qué hace un Fenwick: guarda valores en posiciones y calcula sumas de prefijos. Esos valores son FIJOS hasta que los actualicés. Pero acá, el "peso" de $D[1]$ no es un valor fijo: depende de hasta dónde estoy sumando. No puedo meter eso adentro del Fenwick porque cambiaría con cada consulta.
 
 Parece que estamos atascados. Pero hagamos una pregunta:
 
@@ -510,13 +510,13 @@ Parece que estamos atascados. Pero hagamos una pregunta:
 
 ### La observación clave: el peso tiene dos componentes
 
-Volvamos a prefix(3) y miremos sus coeficientes:
+Volvamos a $\text{Prefix}(3)$ y miremos sus coeficientes:
 
 ```
 prefix(3) = 3·D[1] + 2·D[2] + 1·D[3]
 ```
 
-Los coeficientes son 3, 2, 1. Reescribámoslos:
+Los coeficientes son $3, 2, 1$. Reescribámoslos:
 
 ```
 3 = (3+1) - 1 = 4 - 1
@@ -526,7 +526,7 @@ Los coeficientes son 3, 2, 1. Reescribámoslos:
 
 ¡Cada coeficiente es $(i+1) - k$! Donde $i=3$ (la consulta) y $k$ es la posición del dato.
 
-Verifiquemos con prefix(5):
+Verifiquemos con $\text{Prefix}(5)$:
 
 ```
 prefix(5) = 5·D[1] + 4·D[2] + 3·D[3] + 2·D[4] + 1·D[5]
@@ -538,7 +538,7 @@ prefix(5) = 5·D[1] + 4·D[2] + 3·D[3] + 2·D[4] + 1·D[5]
 1 = (5+1) - 5 = 6 - 5
 ```
 
-Funciona. El peso de D[k] se descompone en:
+Funciona. El peso de $D[k]$ se descompone en:
 
 $$
 \text{peso de } D[k] = \underbrace{(i + 1)}_{\text{depende de la consulta}} - \underbrace{k}_{\text{depende del dato (fijo)}}
@@ -548,7 +548,7 @@ Ahora viene la pregunta: **¿qué pasa si sustituimos esto en la fórmula?**
 
 ---
 
-### Sustituyamos en prefix(3) para ver qué pasa
+### Sustituyamos en $\text{Prefix}(3)$ para ver qué pasa
 
 ```
 prefix(3) = 3·D[1] + 2·D[2] + 1·D[3]
@@ -575,12 +575,12 @@ Reagrupo (junto todos los "$4 \cdot D[k]$" por un lado y todos los "$k \cdot D[k
 
 **¡Mirá lo que pasó!** Se separó en dos sumas completamente independientes:
 
-- **Primera:** $4 \times (D[1] + D[2] + D[3])$ → es $(i+1)$ multiplicando la suma simple de las D
-- **Segunda:** $1 \cdot D[1] + 2 \cdot D[2] + 3 \cdot D[3]$ → es cada D multiplicada por su posición
+- **Primera:** $4 \times (D[1] + D[2] + D[3])$ → es $(i+1)$ multiplicando la suma simple de las $D$
+- **Segunda:** $1 \cdot D[1] + 2 \cdot D[2] + 3 \cdot D[3]$ → es cada $D$ multiplicada por su posición
 
 Ninguna de las dos tiene pesos que cambien con la consulta. El $4$ (que es $i+1$) es un número que conozco al momento de consultar y multiplico afuera.
 
-Hagámoslo con números reales. Si D = [5, -3, -1, ...]:
+Hagámoslo con números reales. Si $D = [5, -3, -1, \ldots]$:
 
 ```
 Primera suma: D[1] + D[2] + D[3] = 5 + (-3) + (-1) = 1
@@ -589,27 +589,27 @@ Segunda suma: 1·5 + 2·(-3) + 3·(-1) = 5 - 6 - 3 = -4
 prefix(3) = 4 × 1 − (-4) = 4 + 4 = 8
 ```
 
-Verificación: $A = [5, 2, 1, \ldots]$, $\text{prefix}(3) = 5 + 2 + 1 = 8$ ✓
+Verificación: $A = [5, 2, 1, \ldots]$, $\text{Prefix}(3) = 5 + 2 + 1 = 8$ ✓
 
 ---
 
 ### La fórmula general (que ahora es obvia)
 
-Lo que hicimos con prefix(3) funciona para cualquier i:
+Lo que hicimos con $\text{Prefix}(3)$ funciona para cualquier $i$:
 
 $$
-\text{prefix}(i) = (i+1) \cdot \left[\sum_{k=1}^{i} D[k]\right] - \left[\sum_{k=1}^{i} k \cdot D[k]\right]
+\text{Prefix}(i) = (i+1) \cdot \left[\sum_{k=1}^{i} D[k]\right] - \left[\sum_{k=1}^{i} k \cdot D[k]\right]
 $$
 
 O más corto:
 
 $$
-\text{prefix}(i) = (i+1) \cdot S_1(i) - S_2(i)
+\text{Prefix}(i) = (i+1) \cdot S_1(i) - S_2(i)
 $$
 
 Donde:
-- $S_1(i) = \sum_{k=1}^{i} D[k]$ → suma simple de las diferencias hasta i
-- $S_2(i) = \sum_{k=1}^{i} k \cdot D[k]$ → suma de cada diferencia multiplicada por su posición, hasta i
+- $S_1(i) = \sum_{k=1}^{i} D[k]$ → suma simple de las diferencias hasta $i$
+- $S_2(i) = \sum_{k=1}^{i} k \cdot D[k]$ → suma de cada diferencia multiplicada por su posición, hasta $i$
 
 ---
 
@@ -628,22 +628,22 @@ $$
 Y al distribuir la suma, el peso variable **desaparece** y queda reemplazado por dos sumas fijas.
 
 **En resumen:**
-- El problema era que D[k] pesaba diferente según la consulta
-- Descubrimos que ese peso se descompone en (i+1) − k
-- Al distribuir, (i+1) sale como factor de toda la primera suma (multiplicamos afuera)
-- La k se absorbe dentro de la segunda suma (cada D[k] se guarda ya multiplicada por k)
+- El problema era que $D[k]$ pesaba diferente según la consulta
+- Descubrimos que ese peso se descompone en $(i+1) - k$
+- Al distribuir, $(i+1)$ sale como factor de toda la primera suma (multiplicamos afuera)
+- La $k$ se absorbe dentro de la segunda suma (cada $D[k]$ se guarda ya multiplicada por $k$)
 - Resultado: dos consultas simples en vez de una consulta imposible
 
 > [!TIP]
-> - **BIT1** sabe **cuánto incremento se acumuló** hasta cada posición (almacena $D[k]$)
-> - **BIT2** sabe **dónde se produjo cada cambio** (almacena $k \cdot D[k]$)
+> - $BIT1$ sabe **cuánto incremento se acumuló** hasta cada posición (almacena $D[k]$)
+> - $BIT2$ sabe **dónde se produjo cada cambio** (almacena $k \cdot D[k]$)
 > - **Juntos** reconstruyen exactamente cuánto contribuye cada incremento a la suma total
 
 ---
 
 ### Verificación con ejemplo
 
-Sea todo en cero inicialmente, y hacemos range_update(2, 5, +3):
+Sea todo en cero inicialmente, y hacemos $\text{RangeUpdate}(2, 5, +3)$:
 
 **Paso 1: ¿Qué pasa con el arreglo de diferencias?**
 
@@ -652,7 +652,7 @@ Antes:   A = [0, 0, 0, 0, 0, 0, 0, 0]
          D = [0, 0, 0, 0, 0, 0, 0, 0]    (todo cero)
 ```
 
-Aplicamos: D[2] += 3 y D[6] -= 3
+Aplicamos: $D[2] \mathrel{+}= 3$ y $D[6] \mathrel{-}= 3$
 
 ```
 Después: D = [0, 3, 0, 0, 0, -3, 0, 0]
@@ -660,7 +660,7 @@ Después: D = [0, 3, 0, 0, 0, -3, 0, 0]
              se enciende    se apaga
 ```
 
-El arreglo A resultante (sumando las D acumuladas):
+El arreglo $A$ resultante (sumando las $D$ acumuladas):
 
 ```
 A[1] = D[1] = 0
@@ -685,8 +685,8 @@ Recordemos lo que descubrimos en la derivación anterior: necesitamos poder calc
 Un Fenwick Tree es una máquina de sumar prefijos: le metés valores en posiciones y te devuelve la suma de todo hasta donde pidas. No le importa qué representan esos valores — solo los suma.
 
 Entonces:
-- Si le metemos $D[k]$ en cada posición $k$ → cuando pidamos "sumá hasta i", nos da $S_1(i)$. Listo.
-- Si le metemos $k \cdot D[k]$ en cada posición $k$ → cuando pidamos "sumá hasta i", nos da $S_2(i)$. Listo.
+- Si le metemos $D[k]$ en cada posición $k$ → cuando pidamos "sumá hasta $i$", nos da $S_1(i)$. Listo.
+- Si le metemos $k \cdot D[k]$ en cada posición $k$ → cuando pidamos "sumá hasta $i$", nos da $S_2(i)$. Listo.
 
 Es así de directo. No hay magia: decidimos *qué meter* en cada Fenwick para que al sumar nos dé lo que la fórmula necesita.
 
@@ -695,12 +695,12 @@ BIT1 almacena D[k]:         [0, 3, 0, 0, 0, -3, 0, 0]
 BIT2 almacena k·D[k]:       [0, 6, 0, 0, 0, -18, 0, 0]
 ```
 
-¿De dónde salen esos números en BIT2? De multiplicar cada diferencia por su posición:
-- Posición 2: $D[2]=3$, entonces guardamos $2 \times 3 = 6$
-- Posición 6: $D[6]=-3$, entonces guardamos $6 \times (-3) = -18$
+¿De dónde salen esos números en $BIT2$? De multiplicar cada diferencia por su posición:
+- Posición $2$: $D[2]=3$, entonces guardamos $2 \times 3 = 6$
+- Posición $6$: $D[6]=-3$, entonces guardamos $6 \times (-3) = -18$
 - Todas las demás posiciones tienen $D[k]=0$, así que $k \times 0 = 0$
 
-**Paso 3: Calculemos prefix(5) con la fórmula**
+**Paso 3: Calculemos $\text{Prefix}(5)$ con la fórmula**
 
 ```
 S1(5) = D[1] + D[2] + D[3] + D[4] + D[5] = 0 + 3 + 0 + 0 + 0 = 3
@@ -714,7 +714,7 @@ Verificación directa: $A[1]+A[2]+A[3]+A[4]+A[5] = 0+3+3+3+3 = 12$ ✓
 
 **Paso 4: ¿Qué significa cada número en esa cuenta?**
 
-Desglosemos qué pasó con D[2] = 3 (la única diferencia no-cero en el rango [1..5]):
+Desglosemos qué pasó con $D[2] = 3$ (la única diferencia no-cero en el rango $[1..5]$):
 
 ```
 El primer Fenwick (S1) dice: "hay un incremento de 3 acumulado hasta la posición 5"
@@ -724,7 +724,7 @@ La fórmula multiplica por (i+1) = 6:
     → 6 × 3 = 18
     → Esto es como darle 6 copias a D[2]: sumar 3 seis veces = 3+3+3+3+3+3 = 18
 
-Pero D[2] NO debería contar 6 veces. ¿Cuántas debería contar?
+Pero $D[2]$ NO debería contar 6 veces. ¿Cuántas debería contar?
     → D[2] aparece en A[2], A[3], A[4], A[5] = 4 veces
     → Necesitamos solo 4 copias, no 6. Nos sobran 2.
 
@@ -755,49 +755,49 @@ Con nuestro ejemplo:
 D[2], con i=5:  (5+1) - 2 = 4 copias reales
 ```
 
-$D[2]$ aparece en $A[2], A[3], A[4], A[5]$ = 4 veces ✓
+$D[2]$ aparece en $A[2], A[3], A[4], A[5]$ = $4$ veces ✓
 
 > [!IMPORTANT]
-> El primer Fenwick siempre da de más. El segundo siempre corrige. Y la cantidad que corrige es exactamente la posición donde está el dato. Por eso BIT2 multiplica por la posición: para que al sumar, reste las copias justas.
+> El primer Fenwick siempre da de más. El segundo siempre corrige. Y la cantidad que corrige es exactamente la posición donde está el dato. Por eso $BIT2$ multiplica por la posición: para que al sumar, reste las copias justas.
 
 ---
 
 ### ¿Cómo se actualiza un rango con los dos Fenwick?
 
-Cuando hacés range_update(l, r, Δ), lo que realmente pasa es:
+Cuando hacés $\text{RangeUpdate}(l, r, \Delta)$, lo que realmente pasa es:
 
-1. **Le decís a BIT1:** "la diferencia en $l$ subió en $\Delta$, y la diferencia en $r+1$ bajó en $\Delta$"
-2. **Le decís a BIT2:** "la diferencia ponderada en $l$ subió en $l \cdot \Delta$, y la de $r+1$ bajó en $(r+1) \cdot \Delta$"
+1. **Le decís a $BIT1$:** "la diferencia en $l$ subió en $\Delta$, y la diferencia en $r+1$ bajó en $\Delta$"
+2. **Le decís a $BIT2$:** "la diferencia ponderada en $l$ subió en $l \cdot \Delta$, y la de $r+1$ bajó en $(r+1) \cdot \Delta$"
 
-¿Por qué BIT2 multiplica por la posición? Porque BIT2 almacena $\text{posición} \times \text{diferencia}$. Si la diferencia en la posición $l$ cambió en $\Delta$, entonces el producto $l \times D[l]$ cambió en $l \times \Delta$.
+¿Por qué $BIT2$ multiplica por la posición? Porque $BIT2$ almacena $\text{posición} \times \text{diferencia}$. Si la diferencia en la posición $l$ cambió en $\Delta$, entonces el producto $l \times D[l]$ cambió en $l \times \Delta$.
 
-No es magia. Es mantener la consistencia: si BIT2 almacena $k \cdot D[k]$, y $D[k]$ cambia, el producto cambia proporcionalmente.
+No es magia. Es mantener la consistencia: si $BIT2$ almacena $k \cdot D[k]$, y $D[k]$ cambia, el producto cambia proporcionalmente.
 
 > [!TIP]
-> Hago un range_update(l, r, Δ). Eso significa:
-> - "Abro la llave en l" → le aviso a ambos Fenwick
-> - "Cierro la llave en r+1" → le aviso a ambos Fenwick
+> Hago un $\text{RangeUpdate}(l, r, \Delta)$. Eso significa:
+> - "Abro la llave en $l$" → le aviso a ambos Fenwick
+> - "Cierro la llave en $r+1$" → le aviso a ambos Fenwick
 >
-> BIT1 registra que se abrió y se cerró (el cuánto).
-> BIT2 registra DÓNDE se abrió y se cerró (el dónde).
+> $BIT1$ registra que se abrió y se cerró (el cuánto).
+> $BIT2$ registra DÓNDE se abrió y se cerró (el dónde).
 
 ---
 
-### ¿Cómo se consulta un rango [l, r]?
+### ¿Cómo se consulta un rango $[l, r]$?
 
 Exactamente igual que antes: restás dos prefijos.
 
 $$
-\text{query}(l, r) = \text{prefix}(r) - \text{prefix}(l - 1)
+\text{Query}(l, r) = \text{Prefix}(r) - \text{Prefix}(l - 1)
 $$
 
 Donde:
 
 $$
-\text{prefix}(i) = (i + 1) \cdot S_1(i) - S_2(i)
+\text{Prefix}(i) = (i + 1) \cdot S_1(i) - S_2(i)
 $$
 
-Cada prefix(i) son dos consultas sobre Fenwick Trees (una sobre BIT1, otra sobre BIT2) más una multiplicación y una resta. Todo en tiempo logarítmico.
+Cada $\text{Prefix}(i)$ son dos consultas sobre Fenwick Trees (una sobre $BIT1$, otra sobre $BIT2$) más una multiplicación y una resta. Todo en tiempo logarítmico.
 
 ---
 
@@ -811,7 +811,7 @@ Si recordás estas 6 cosas, podés reconstruir todo:
 El tamaño del bloque es el último bit encendido del índice.
 
 **2. Consultar = bajar tachando bits.**
-Cada bit encendido de `i` es un bloque pendiente. Quitás uno, sumás su bloque, repetís.
+Cada bit encendido de $i$ es un bloque pendiente. Quitás uno, sumás su bloque, repetís.
 
 **3. Actualizar = subir por carry.**
 Sumás el último bit para llegar al bloque más grande que te contiene. Repetís.
@@ -843,7 +843,7 @@ No se inventó: se descubrió al hacer álgebra sobre "cuántas veces contribuye
 Si alguien te pregunta "¿por qué el Fenwick doble tiene DOS árboles?", tu respuesta debería ser algo como:
 
 > [!NOTE]
-> "Porque cuando sumo muchos A[k], cada diferencia D[j] aparece un número diferente de veces, y ese número depende de la consulta. No puedo meter eso en un solo Fenwick porque los pesos cambian. Pero si separo el peso en dos partes — una que depende de la consulta y otra que depende de la posición del dato — cada parte es una suma fija que sí cabe en un Fenwick."
+> "Porque cuando sumo muchos $A[k]$, cada diferencia $D[j]$ aparece un número diferente de veces, y ese número depende de la consulta. No puedo meter eso en un solo Fenwick porque los pesos cambian. Pero si separo el peso en dos partes — una que depende de la consulta y otra que depende de la posición del dato — cada parte es una suma fija que sí cabe en un Fenwick."
 
 Si podés decir eso (o algo equivalente), no necesitás mirar el código nunca más.
 
@@ -858,8 +858,8 @@ Si podés decir eso (o algo equivalente), no necesitás mirar el código nunca m
 > **Todo lo que sigue es la misma idea de las Partes 1-3 aplicada una vez más.** No hay conceptos nuevos en este capítulo — solo extensiones:
 > - Un bloque → un rectángulo (misma regla del último bit, por cada dimensión)
 > - Tachar bits en una dirección → tachar bits en dos direcciones (anidado)
-> - Restar 2 prefijos → restar/sumar 4 prefijos (inclusión-exclusión)
-> - Diferencias en 2 puntos → diferencias en 4 puntos (4 esquinas)
+> - Restar $2$ prefijos → restar/sumar $4$ prefijos (inclusión-exclusión)
+> - Diferencias en $2$ puntos → diferencias en $4$ puntos ($4$ esquinas)
 >
 > Si entendiste las partes anteriores, este capítulo debería sentirse como "ah, obvio".
 
@@ -876,7 +876,7 @@ Por ejemplo: un mapa de calor de una ciudad, donde cada celda tiene la cantidad 
 | **fila 3** | 9 | 10 | 11 | 12 |
 | **fila 4** | 13 | 14 | 15 | 16 |
 
-Pregunta: "¿cuánto suman las celdas del rectángulo de (2,2) a (3,4)?"
+Pregunta: "¿cuánto suman las celdas del rectángulo de $(2,2)$ a $(3,4)$?"
 
 $6+7+8+10+11+12 = 54$
 
@@ -884,9 +884,9 @@ $6+7+8+10+11+12 = 54$
 
 ### ¿Por qué el Fenwick 1D no alcanza?
 
-Con un Fenwick 1D podés manejar una fila. Pero acá tenés muchas filas y muchas columnas. Si quisieras sumar un rectángulo, tendrías que hacer un Fenwick por cada fila y luego sumar los resultados de varias filas. Eso te da O(n × log m) por consulta — no es logarítmico en ambas dimensiones.
+Con un Fenwick 1D podés manejar una fila. Pero acá tenés muchas filas y muchas columnas. Si quisieras sumar un rectángulo, tendrías que hacer un Fenwick por cada fila y luego sumar los resultados de varias filas. Eso te da $O(n \times \log m)$ por consulta — no es logarítmico en ambas dimensiones.
 
-**¿Hay forma de que cada operación sea O(log n × log m)?**
+**¿Hay forma de que cada operación sea $O(\log n \times \log m)$?**
 
 ---
 
@@ -918,14 +918,14 @@ Visualmente:
 | **fila 5** | ■ | ■ | ■ | ■ | · | · | · | · |
 | **fila 6** | ■ | ■ | ■ | ■ | · | · | · | · |
 
-$\text{BIT}[6][4]$ guarda la suma de esas 8 celdas marcadas con ■.
+$\text{BIT}[6][4]$ guarda la suma de esas $8$ celdas marcadas con ■.
 
 Veamos más:
 
 |  $\text{BIT}[i][j]$ | Filas que cubre | Columnas que cubre | Rectángulo |
 |---|---|---|---|
-| $\text{BIT}[3][5]$ | 1 fila (fila 3) | 1 col (col 5) | Solo la celda (3,5) |
-| $\text{BIT}[4][2]$ | 4 filas (1-4) | 2 cols (1-2) | 4×2 = 8 celdas |
+| $\text{BIT}[3][5]$ | 1 fila (fila 3) | 1 col (col 5) | Solo la celda $(3,5)$ |
+| $\text{BIT}[4][2]$ | 4 filas (1-4) | 2 cols (1-2) | $4 \times 2 = 8$ celdas |
 | $\text{BIT}[8][8]$ | 8 filas (1-8) | 8 cols (1-8) | Toda la matriz |
 
 > [!TIP]
@@ -933,7 +933,7 @@ Veamos más:
 
 ---
 
-### Consultar: "¿Cuánto suman las celdas de (1,1) hasta (x,y)?"
+### Consultar: "¿Cuánto suman las celdas de $(1,1)$ hasta $(x,y)$?"
 
 En 1D, para calcular un prefijo bajabas tachando bits en una dirección. En 2D es lo mismo, pero en dos niveles.
 
@@ -961,7 +961,7 @@ prefix_2d(x, y):
     return sum
 ```
 
-Veámoslo con un ejemplo concreto. Calculemos prefix_2d(6, 5) en una grilla de 8×8:
+Veámoslo con un ejemplo concreto. Calculemos $\text{Prefix2D}(6, 5)$ en una grilla de $8 \times 8$:
 
 ```
 Empiezo en fila i=6 (110), columna j=5 (101)
@@ -1006,14 +1006,14 @@ BIT[4][5] → rectángulo filas 1-4, col 5        (4×1 celdas)
 BIT[4][4] → rectángulo filas 1-4, cols 1-4     (4×4 celdas)
 ```
 
-Juntos cubren exactamente todo el rectángulo de (1,1) a (6,5) — sin solapamiento, sin huecos. ✓
+Juntos cubren exactamente todo el rectángulo de $(1,1)$ a $(6,5)$ — sin solapamiento, sin huecos. ✓
 
 > [!NOTE]
-> Fijate cómo funciona: los bits de la fila (6 = 110 → dos bloques de filas) se combinan con los bits de la columna (5 = 101 → dos bloques de columnas). Total de bloques: 2 × 2 = 4. Cada par (bloque de filas, bloque de columnas) es un rectángulo que sumamos.
+> Fijate cómo funciona: los bits de la fila ($6 = 110$ → dos bloques de filas) se combinan con los bits de la columna ($5 = 101$ → dos bloques de columnas). Total de bloques: $2 \times 2 = 4$. Cada par (bloque de filas, bloque de columnas) es un rectángulo que sumamos.
 
 ---
 
-### Actualizar: "La celda (x,y) cambió"
+### Actualizar: "La celda $(x,y)$ cambió"
 
 Cuando una celda cambia, necesitás avisar a todos los bloques que la contienen. En 1D subías en una dirección. En 2D, subís en ambas.
 
@@ -1041,9 +1041,9 @@ update_2d(x, y, delta):
 
 ---
 
-### Consultar un rectángulo que no empieza en (1,1)
+### Consultar un rectángulo que no empieza en $(1,1)$
 
-Hasta ahora solo podemos calcular prefijos desde (1,1). Pero si queremos un rectángulo arbitrario — por ejemplo de (2,2) a (3,4) — necesitamos un truco.
+Hasta ahora solo podemos calcular prefijos desde $(1,1)$. Pero si queremos un rectángulo arbitrario — por ejemplo de $(2,2)$ a $(3,4)$ — necesitamos un truco.
 
 En 1D el truco era restar dos prefijos. En 2D necesitamos **cuatro** prefijos. ¿Por qué?
 
@@ -1057,12 +1057,12 @@ fila3  ·    ██    ██    ██    ← y esto
 fila4  ·     ·     ·     ·
 ```
 
-El prefijo P(3,4) nos da TODO desde (1,1) hasta (3,4). Pero incluye cosas que no queremos: la fila 1 completa y la columna 1 completa.
+El prefijo $P(3,4)$ nos da TODO desde $(1,1)$ hasta $(3,4)$. Pero incluye cosas que no queremos: la fila $1$ completa y la columna $1$ completa.
 
-Si restamos P(1,4) (la fila de arriba completa), quitamos lo que sobra arriba.
-Si restamos P(3,1) (la columna izquierda completa), quitamos lo que sobra a la izquierda.
+Si restamos $P(1,4)$ (la fila de arriba completa), quitamos lo que sobra arriba.
+Si restamos $P(3,1)$ (la columna izquierda completa), quitamos lo que sobra a la izquierda.
 
-Pero la celda (1,1) se restó **dos veces** (una por cada resta). Hay que devolverla sumando P(1,1).
+Pero la celda $(1,1)$ se restó **dos veces** (una por cada resta). Hay que devolverla sumando $P(1,1)$.
 
 ```
 TODO              - ARRIBA         - IZQUIERDA      + ESQUINA
@@ -1090,10 +1090,10 @@ $$
 
 | Operación | 1D | 2D |
 |-----------|----|----|
-| Consulta | O(log n) | O(log n × log m) |
-| Actualización puntual | O(log n) | O(log n × log m) |
+| Consulta | $O(\log n)$ | $O(\log n \times \log m)$ |
+| Actualización puntual | $O(\log n)$ | $O(\log n \times \log m)$ |
 
-Para una matriz de 1000×1000: como máximo $10 \times 10 = 100$ operaciones. Muy rápido.
+Para una matriz de $1000 \times 1000$: como máximo $10 \times 10 = 100$ operaciones. Muy rápido.
 
 ---
 
@@ -1105,7 +1105,7 @@ En 1D, la diferencia era simple: "cuánto cambia esta posición respecto a la an
 D[i] = A[i] - A[i-1]
 ```
 
-Y la propiedad mágica era: si sumás D[1] + D[2] + ... + D[i], recuperás A[i].
+Y la propiedad mágica era: si sumás $D[1] + D[2] + \ldots + D[i]$, recuperás $A[i]$.
 
 En 2D, la idea es la misma pero necesitás considerar **dos vecinos** (el de arriba y el de la izquierda). La diferencia 2D se define así:
 
@@ -1113,11 +1113,11 @@ En 2D, la idea es la misma pero necesitás considerar **dos vecinos** (el de arr
 D[i][j] = A[i][j] - A[i-1][j] - A[i][j-1] + A[i-1][j-1]
 ```
 
-¿Por qué 4 términos? Porque estás midiendo "cuánto aporta esta celda que NO estaba ya cubierto por su vecino de arriba ni por su vecino de la izquierda". Y como la esquina diagonal se restó dos veces (una por cada vecino), hay que devolverla.
+¿Por qué $4$ términos? Porque estás midiendo "cuánto aporta esta celda que NO estaba ya cubierto por su vecino de arriba ni por su vecino de la izquierda". Y como la esquina diagonal se restó dos veces (una por cada vecino), hay que devolverla.
 
 Es inclusión-exclusión otra vez — pero al revés: en vez de reconstruir una suma, estás **extrayendo** la contribución pura de cada celda.
 
-**La propiedad se mantiene:** si sumás todas las diferencias 2D desde (1,1) hasta (i,j), recuperás el valor original:
+**La propiedad se mantiene:** si sumás todas las diferencias 2D desde $(1,1)$ hasta $(i,j)$, recuperás el valor original:
 
 ```
 Σ Σ D[x][y] para x=1..i, y=1..j  =  A[i][j]
@@ -1133,20 +1133,20 @@ D[2][3] = A[2][3] - A[1][3] - A[2][2] + A[1][2]
          = 0
 ```
 
-¿Por qué da 0? Porque en esta matriz los valores crecen uniformemente — no hay "saltos sorpresa" en la celda (2,3). La diferencia solo es distinta de cero donde hay un cambio que no se explica por los vecinos.
+¿Por qué da $0$? Porque en esta matriz los valores crecen uniformemente — no hay "saltos sorpresa" en la celda $(2,3)$. La diferencia solo es distinta de cero donde hay un cambio que no se explica por los vecinos.
 
 > [!NOTE]
-> **Interpretación:** La diferencia 2D de una celda te dice "¿cuánto cambia esta celda que no se predecía mirando sus vecinos?" Si es 0, la celda es una continuación natural de su entorno. Si es distinta de 0, hay un "salto" en ese punto.
+> **Interpretación:** La diferencia 2D de una celda te dice "¿cuánto cambia esta celda que no se predecía mirando sus vecinos?" Si es $0$, la celda es una continuación natural de su entorno. Si es distinta de $0$, hay un "salto" en ese punto.
 
 ---
 
 ### ¿Y si quiero actualizar un rectángulo completo en 2D?
 
-En 1D descubrimos que actualizar un rango solo requería tocar **2 posiciones** en el arreglo de diferencias: una donde se enciende y otra donde se apaga.
+En 1D descubrimos que actualizar un rango solo requería tocar **$2$ posiciones** en el arreglo de diferencias: una donde se enciende y otra donde se apaga.
 
-En 2D es la misma idea, pero con **4 posiciones**. ¿Por qué 4? Porque un rectángulo tiene 4 esquinas.
+En 2D es la misma idea, pero con **$4$ posiciones**. ¿Por qué $4$? Porque un rectángulo tiene $4$ esquinas.
 
-Supongamos que queremos sumar Δ a todo el rectángulo $(x_1, y_1)$ hasta $(x_2, y_2)$. En la matriz de diferencias 2D, solo tocamos:
+Supongamos que queremos sumar $\Delta$ a todo el rectángulo $(x_1, y_1)$ hasta $(x_2, y_2)$. En la matriz de diferencias 2D, solo tocamos:
 
 ```
 D[x1][y1]       += Δ     ← encender esquina superior izquierda
@@ -1170,12 +1170,12 @@ fila_x2+1 │      -Δ ──────────── +Δ
 
 > [!TIP]
 > **La metáfora del interruptor en 2D:**
-> - En 1D: abrís la llave en $l$, cerrás en $r+1$ → 2 puntos
-> - En 2D: abrís en una esquina, cerrás en dos bordes, corregís la esquina opuesta → 4 puntos
+> - En 1D: abrís la llave en $l$, cerrás en $r+1$ → $2$ puntos
+> - En 2D: abrís en una esquina, cerrás en dos bordes, corregís la esquina opuesta → $4$ puntos
 >
 > Misma lógica, una dimensión más.
 
-Si además necesitás **consulta de rango sobre esa misma estructura** (range update + range query en 2D), necesitarías 4 BIT 2D — el equivalente al doble Fenwick pero en dos dimensiones. Existe, pero es mucho menos común en la práctica.
+Si además necesitás **consulta de rango sobre esa misma estructura** (range update + range query en 2D), necesitarías $4$ BIT 2D — el equivalente al doble Fenwick pero en dos dimensiones. Existe, pero es mucho menos común en la práctica.
 
 ---
 
@@ -1186,10 +1186,10 @@ Si además necesitás **consulta de rango sobre esa misma estructura** (range up
 > | Concepto en 1D | Extensión en 2D |
 > |---|---|
 > | Bloque = segmento | Bloque = rectángulo |
-> | Quitar/sumar 1 bit | Quitar/sumar 1 bit por fila Y por columna |
-> | Rango = 2 prefijos | Rectángulo = 4 prefijos |
-> | Diferencias en 2 puntos | Diferencias en 4 esquinas |
-> | Doble Fenwick (2 BITs) | Cuádruple Fenwick (4 BITs) |
+> | Quitar/sumar $1$ bit | Quitar/sumar $1$ bit por fila Y por columna |
+> | Rango = $2$ prefijos | Rectángulo = $4$ prefijos |
+> | Diferencias en $2$ puntos | Diferencias en $4$ esquinas |
+> | Doble Fenwick ($2$ BITs) | Cuádruple Fenwick ($4$ BITs) |
 
 </details>
 
@@ -1524,8 +1524,8 @@ int main() {
 
 **¿Por qué 4 BITs?** Es la extensión del doble Fenwick 1D a 2D:
 
-- En 1D: la fórmula $\text{prefix}(i) = (i+1) \cdot S_1 - S_2$ necesita **2 sumas** → 2 BITs
-- En 2D: la fórmula tiene **4 términos** (combinaciones de multiplicar por $x$, por $y$, por ambos, o por ninguno) → 4 BITs
+- En 1D: la fórmula $\text{Prefix}(i) = (i+1) \cdot S_1 - S_2$ necesita **$2$ sumas** → $2$ BITs
+- En 2D: la fórmula tiene **$4$ términos** (combinaciones de multiplicar por $x$, por $y$, por ambos, o por ninguno) → $4$ BITs
 
 Cada BIT almacena una variante de la diferencia 2D:
 | BIT | Almacena | Para qué |
